@@ -1,0 +1,14 @@
+stages:
+  validate:
+    cmd: python src/data/validate.py --data_path data/raw/
+    deps:
+      - src/data/validate.py
+      - data/raw/
+  preprocess:
+    cmd: python src/data/preprocess.py --data_path data/raw/ --params_path params.yaml --output_dir data/processed/
+    deps:
+      - src/data/preprocess.py
+      - data/raw/
+      - params.yaml
+    outs:
+      - data/processed/

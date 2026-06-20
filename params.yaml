@@ -1,0 +1,9 @@
+preprocess:
+  test_size: 0.15
+  val_size: 0.15
+  random_seed: 42
+
+train:
+  n_trials: 50
+  n_estimators_range: [50, 500]
+  max_depth_range: [3, 10]
