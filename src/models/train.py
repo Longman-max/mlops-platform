@@ -11,6 +11,7 @@ import seaborn as sns
 from xgboost import XGBClassifier
 from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score, confusion_matrix
 from mlflow.tracking import MlflowClient
+from datetime import datetime
 
 def get_git_revision_hash() -> str:
     try:
@@ -90,10 +91,17 @@ def main():
     with open('metrics.json', 'w') as f:
         json.dump(metrics, f, indent=4)
         
-    with mlflow.start_run() as run:
-        mlflow.set_tag('git_sha', get_git_revision_hash())
+    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000"))
+    mlflow.set_experiment("anomaly-detection")
+    
+    with mlflow.start_run(run_name=f"xgb-trial-{datetime.now().strftime('%Y%m%d-%H%M%S')}") as run:
+        mlflow.log_param("model_type", "xgboost")
         mlflow.log_params(best_params)
-        mlflow.log_metrics(metrics)
+        mlflow.log_metric("f1", float(f1))
+        mlflow.log_metric("precision", float(precision))
+        mlflow.log_metric("recall", float(recall))
+        mlflow.log_metric("roc_auc", float(roc_auc))
+        mlflow.set_tag("git_sha", get_git_revision_hash())
         
         mlflow.log_artifact('reports/figures/confusion_matrix.png', 'figures')
         mlflow.log_artifact('reports/figures/feature_importance.png', 'figures')
@@ -102,10 +110,10 @@ def main():
         
         client = MlflowClient()
         model_version = mlflow.register_model(model_info.model_uri, "anomaly-detector")
-        client.transition_model_version_stage(
+        client.set_registered_model_alias(
             name="anomaly-detector",
-            version=model_version.version,
-            stage="Staging"
+            alias="staging",
+            version=model_version.version
         )
         
     print("✓ src/models/train.py complete")

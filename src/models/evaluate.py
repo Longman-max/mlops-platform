@@ -4,13 +4,9 @@ from sklearn.metrics import f1_score, precision_score
 import mlflow
 from mlflow.tracking import MlflowClient
 
-def get_model(name, stage):
-    client = MlflowClient()
+def get_model(name, alias):
     try:
-        versions = client.get_latest_versions(name, stages=[stage])
-        if not versions:
-            return None
-        return mlflow.xgboost.load_model(f"models:/{name}/{stage}")
+        return mlflow.xgboost.load_model(f"models:/{name}@{alias}")
     except Exception:
         return None
 
@@ -20,12 +16,12 @@ def main():
     X_test = test_df.drop(columns=[target_col])
     y_test = test_df[target_col]
     
-    challenger = get_model("anomaly-detector", "Staging")
+    challenger = get_model("anomaly-detector", "staging")
     if not challenger:
         print("No challenger found")
         sys.exit(1)
         
-    champion = get_model("anomaly-detector", "Production")
+    champion = get_model("anomaly-detector", "production")
     
     challenger_preds = challenger.predict(X_test)
     challenger_f1 = f1_score(y_test, challenger_preds)

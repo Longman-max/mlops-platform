@@ -6,13 +6,16 @@ def main():
     model_name = "anomaly-detector"
     client = MlflowClient()
     
-    staging_versions = client.get_latest_versions(model_name, stages=["Staging"])
-    if not staging_versions:
+    try:
+        staging_version = client.get_model_version_by_alias(model_name, "staging")
+    except Exception:
         print("No Staging model found. Exiting.")
         return
-    staging_version = staging_versions[0]
     
-    prod_versions = client.get_latest_versions(model_name, stages=["Production"])
+    try:
+        prod_version = client.get_model_version_by_alias(model_name, "production")
+    except Exception:
+        prod_version = None
     
     staging_run = client.get_run(staging_version.run_id)
     comparison = {
@@ -22,24 +25,23 @@ def main():
         "production_metrics": None
     }
     
-    if prod_versions:
-        prod_version = prod_versions[0]
+    if prod_version:
         prod_run = client.get_run(prod_version.run_id)
         comparison["production_version"] = prod_version.version
         comparison["production_metrics"] = prod_run.data.metrics
         
         print(f"Archiving Production version {prod_version.version}")
-        client.transition_model_version_stage(
+        client.set_registered_model_alias(
             name=model_name,
-            version=prod_version.version,
-            stage="Archived"
+            alias="archived",
+            version=prod_version.version
         )
         
     print(f"Promoting Staging version {staging_version.version} to Production")
-    client.transition_model_version_stage(
+    client.set_registered_model_alias(
         name=model_name,
-        version=staging_version.version,
-        stage="Production"
+        alias="production",
+        version=staging_version.version
     )
     
     report_path = "comparison_report.json"
