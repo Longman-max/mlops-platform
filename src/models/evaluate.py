@@ -10,7 +10,12 @@ def get_model(name, alias):
     except Exception:
         return None
 
+import os
+
 def main():
+    tracking_uri = os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000")
+    mlflow.set_tracking_uri(tracking_uri)
+    
     test_df = pd.read_parquet('data/processed/test.parquet')
     target_col = 'label' if 'label' in test_df.columns else 'Label'
     X_test = test_df.drop(columns=[target_col])
@@ -28,7 +33,7 @@ def main():
     challenger_prec = precision_score(y_test, challenger_preds)
     
     if not champion:
-        print("no champion found — auto-promoting")
+        print("No champion found — auto-promoting.")
         print("✓ src/models/evaluate.py complete")
         sys.exit(0)
         
