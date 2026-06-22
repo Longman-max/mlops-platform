@@ -1,0 +1,70 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python src/data/validate.py --data_path data/raw/
+    deps:
+    - path: data/raw/
+      hash: md5
+      md5: 51e364d827efbc3cbe86d5619f21f028.dir
+      size: 41834
+      nfiles: 1
+    - path: src/data/validate.py
+      hash: md5
+      md5: dfa4e71ec6ebe2a8207c242a29b8947c
+      size: 2824
+  preprocess:
+    cmd: python src/data/preprocess.py --data_path data/raw/ --params_path params.yaml
+      --output_dir data/processed/
+    deps:
+    - path: data/raw/
+      hash: md5
+      md5: 51e364d827efbc3cbe86d5619f21f028.dir
+      size: 41834
+      nfiles: 1
+    - path: params.yaml
+      hash: md5
+      md5: 89946522f15ee6fb6a724143c9a509e2
+      size: 147
+    - path: src/data/preprocess.py
+      hash: md5
+      md5: 67d0389561a8bf31ac1355c86a7a546e
+      size: 2338
+    outs:
+    - path: data/processed/
+      hash: md5
+      md5: 923db2336bcb1541080d20dd7dd6a736.dir
+      size: 28996
+      nfiles: 3
+  train:
+    cmd: python src/models/train.py
+    deps:
+    - path: data/processed/
+      hash: md5
+      md5: 923db2336bcb1541080d20dd7dd6a736.dir
+      size: 28996
+      nfiles: 3
+    - path: params.yaml
+      hash: md5
+      md5: 89946522f15ee6fb6a724143c9a509e2
+      size: 147
+    - path: src/models/train.py
+      hash: md5
+      md5: a854b074132730001d0bf4a6707c63ee
+      size: 3650
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 4401ccd2866904c21926480018a1cb35
+      size: 138
+  evaluate:
+    cmd: python src/models/evaluate.py
+    deps:
+    - path: data/processed/
+      hash: md5
+      md5: 923db2336bcb1541080d20dd7dd6a736.dir
+      size: 28996
+      nfiles: 3
+    - path: src/models/evaluate.py
+      hash: md5
+      md5: 78462ae87777e9b9bba2c868fa434930
+      size: 2040

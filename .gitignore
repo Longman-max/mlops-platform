@@ -88,10 +88,9 @@ reports/
 metrics.json
 
 # Data and Models (Usually tracked by DVC, but good to ignore in Git)
-data/
-models/
+/data/
+/models/
 
 # DVC (Keep config, ignore cache/local)
 .dvc/cache
 .dvc/tmp
-/dvc.lock
