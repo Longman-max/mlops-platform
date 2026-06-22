@@ -7,7 +7,7 @@ services:
       - "8000:8000"
     environment:
       - MLFLOW_TRACKING_URI
-      - GITHUB_TOKEN
+      - GH_TOKEN
       - GITHUB_REPO
     volumes:
       - ./predictions.jsonl:/app/predictions.jsonl
@@ -42,7 +42,7 @@ services:
     build: .
     command: sh -c 'while true; do python -m src.monitoring.drift || true; sleep 21600; done'
     environment:
-      - GITHUB_TOKEN
+      - GH_TOKEN
       - GITHUB_REPO
     volumes:
       - ./predictions.jsonl:/app/predictions.jsonl

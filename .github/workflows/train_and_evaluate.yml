@@ -8,6 +8,9 @@ on:
       - 'src/models/**'
       - 'data/**'
 
+env:
+  GH_TOKEN: ${{ secrets.GH_TOKEN }}
+
 jobs:
   validate:
     runs-on: ubuntu-latest

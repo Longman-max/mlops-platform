@@ -4,11 +4,11 @@ import requests
 from datetime import datetime
 
 def trigger_retraining(drift_score: float):
-    token = os.environ.get("GITHUB_TOKEN")
+    token = os.environ["GH_TOKEN"]
     repo = os.environ.get("GITHUB_REPO")
     
     if not token or not repo:
-        print("Error: GITHUB_TOKEN and GITHUB_REPO must be set in environment.", file=sys.stderr)
+        print("Error: GH_TOKEN and GITHUB_REPO must be set in environment.", file=sys.stderr)
         sys.exit(1)
         
     url = f"https://api.github.com/repos/{repo}/dispatches"
