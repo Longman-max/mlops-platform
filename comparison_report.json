@@ -1,0 +1,11 @@
+{
+    "staging_version": 1,
+    "staging_metrics": {
+        "recall": 0.5714285714285714,
+        "precision": 0.5432098765432098,
+        "roc_auc": 0.5353140010674258,
+        "f1": 0.5569620253164557
+    },
+    "production_version": null,
+    "production_metrics": null
+}

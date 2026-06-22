@@ -49,12 +49,12 @@ stages:
       size: 147
     - path: src/models/train.py
       hash: md5
-      md5: a854b074132730001d0bf4a6707c63ee
-      size: 3650
+      md5: 251d3175c0427ca1a293130d2d011aee
+      size: 3791
     outs:
     - path: metrics.json
       hash: md5
-      md5: 4401ccd2866904c21926480018a1cb35
+      md5: fb8d282bb95d09b88f98fa6de8841bc9
       size: 138
   evaluate:
     cmd: python src/models/evaluate.py
