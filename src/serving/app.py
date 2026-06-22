@@ -11,6 +11,16 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import pandas as pd
 import mlflow
+import os
+
+# Override MLFLOW_TRACKING_URI if it's set to localhost, since in docker we must use mlflow:5000
+if os.environ.get("MLFLOW_TRACKING_URI", "").startswith("http://localhost"):
+    os.environ["MLFLOW_TRACKING_URI"] = "http://mlflow:5000"
+elif "MLFLOW_TRACKING_URI" not in os.environ:
+    os.environ["MLFLOW_TRACKING_URI"] = "http://mlflow:5000"
+
+mlflow.set_tracking_uri(os.environ["MLFLOW_TRACKING_URI"])
+
 from prometheus_fastapi_instrumentator import Instrumentator
 
 from src.serving.metrics import (
@@ -33,26 +43,25 @@ class PredictionRequest(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    tracking_uri = os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000")
-    mlflow.set_tracking_uri(tracking_uri)
+    tracking_uri = os.environ.get("MLFLOW_TRACKING_URI", "")
     model_name = "anomaly-detector"
     
     try:
-        client = mlflow.tracking.MlflowClient()
-        versions = client.get_latest_versions(model_name, stages=["Production"])
-        if versions:
-            version = versions[0].version
-            model_uri = f"models:/{model_name}/Production"
+        client = mlflow.tracking.MlflowClient(tracking_uri)
+        try:
+            version_info = client.get_model_version_by_alias(model_name, "production")
+            version = version_info.version
+            model_uri = f"models:/{model_name}@production"
             
             model = mlflow.pyfunc.load_model(model_uri)
             
             MODEL_INFO["model"] = model
             MODEL_INFO["version"] = version
-            print(f"Loaded {model_name} version {version}")
-        else:
-            print("No Production model found in registry.")
+            print(f"Loaded {model_name} version {version}", flush=True)
+        except Exception as e:
+            print(f"No production model found in registry or failed to load: {e}", flush=True)
     except Exception as e:
-        print(f"Failed to load model: {e}")
+        print(f"Failed to load model: {e}", flush=True)
         
     yield
     
