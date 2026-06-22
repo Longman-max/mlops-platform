@@ -120,13 +120,8 @@ def predict(req: PredictionRequest):
     }
     
     log_file = "predictions.jsonl"
-    tmp_path = f"predictions_{uuid.uuid4().hex}.jsonl.tmp"
-    
-    if os.path.exists(log_file):
-        shutil.copy2(log_file, tmp_path)
-    with open(tmp_path, "a") as f:
+    with open(log_file, "a") as f:
         f.write(json.dumps(prediction_record) + "\n")
-    os.rename(tmp_path, log_file)
     
     return {
         "score": score,
