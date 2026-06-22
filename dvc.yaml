@@ -12,3 +12,17 @@ stages:
       - params.yaml
     outs:
       - data/processed/
+  train:
+    cmd: python src/models/train.py
+    deps:
+      - src/models/train.py
+      - data/processed/
+      - params.yaml
+    metrics:
+      - metrics.json:
+          cache: false
+  evaluate:
+    cmd: python src/models/evaluate.py
+    deps:
+      - src/models/evaluate.py
+      - data/processed/
